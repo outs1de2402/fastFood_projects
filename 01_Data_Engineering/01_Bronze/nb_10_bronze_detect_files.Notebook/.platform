@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_10_bronze_detect_files"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d070e306-9842-a038-4706-1dc8c6750af3"
+  }
+}

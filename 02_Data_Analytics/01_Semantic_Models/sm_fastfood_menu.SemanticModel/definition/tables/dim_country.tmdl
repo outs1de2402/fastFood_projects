@@ -1,0 +1,51 @@
+/// Країни та локальна валюта.
+table dim_country
+	lineageTag: e73c62d8-9ad2-4635-86d0-92fbd99a29fe
+	sourceLineageTag: [dbo].[dim_country]
+
+	column country_key
+		dataType: int64
+		isHidden
+		lineageTag: 602a1bbf-1a47-4987-a188-63e75d8098da
+		summarizeBy: none
+		sourceColumn: country_key
+
+	column country_code
+		dataType: string
+		lineageTag: 028300e1-ee97-4e6c-9998-0bd0bbce6184
+		summarizeBy: none
+		sourceColumn: country_code
+
+	column country_name
+		dataType: string
+		lineageTag: 8fd4fd0b-160c-47c9-9b5e-5a2efb8ebcdd
+		summarizeBy: none
+		sourceColumn: country_name
+		sortByColumn: sort_order
+
+	column country_name_en
+		dataType: string
+		lineageTag: d1436ebc-29db-45de-9071-41842e2d3a8e
+		summarizeBy: none
+		sourceColumn: country_name_en
+
+	column currency_code
+		dataType: string
+		lineageTag: bf9066b5-5925-4cb2-a04d-63a7c1a9965e
+		summarizeBy: none
+		sourceColumn: currency_code
+
+	column sort_order
+		dataType: int64
+		isHidden
+		lineageTag: 01158e73-9931-4296-b8fd-f3aed245344b
+		summarizeBy: none
+		sourceColumn: sort_order
+
+	partition dim_country = entity
+		mode: directLake
+		source
+			entityName: dim_country
+			schemaName: dbo
+			expressionSource: DL_Lakehouse
+

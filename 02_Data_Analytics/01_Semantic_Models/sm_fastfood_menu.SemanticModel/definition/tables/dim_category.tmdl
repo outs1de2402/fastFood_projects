@@ -1,0 +1,45 @@
+/// Категорії страв (визначаються правилами CATEGORY_RULES у nb_00_common).
+table dim_category
+	lineageTag: 0595406b-09a2-4234-82f9-d74d9067a3fa
+	sourceLineageTag: [dbo].[dim_category]
+
+	column category_key
+		dataType: int64
+		isHidden
+		lineageTag: 36d545ee-1ce6-455c-aa62-03c3730f620a
+		summarizeBy: none
+		sourceColumn: category_key
+
+	column category
+		dataType: string
+		lineageTag: e07cc127-3c2f-499c-b892-8fe587e55352
+		summarizeBy: none
+		sourceColumn: category
+		sortByColumn: sort_order
+
+	column category_en
+		dataType: string
+		lineageTag: d7d2a160-e502-42a9-8013-40f8ac74ed0a
+		summarizeBy: none
+		sourceColumn: category_en
+
+	column category_group
+		dataType: string
+		lineageTag: f6e00c35-d5e2-4c84-8c5b-2f0698167fae
+		summarizeBy: none
+		sourceColumn: category_group
+
+	column sort_order
+		dataType: int64
+		isHidden
+		lineageTag: 0e39c91e-b973-49da-a656-7bf6ba833bf9
+		summarizeBy: none
+		sourceColumn: sort_order
+
+	partition dim_category = entity
+		mode: directLake
+		source
+			entityName: dim_category
+			schemaName: dbo
+			expressionSource: DL_Lakehouse
+

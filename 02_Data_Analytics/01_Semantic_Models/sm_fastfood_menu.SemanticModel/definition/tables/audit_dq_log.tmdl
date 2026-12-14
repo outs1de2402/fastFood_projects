@@ -1,0 +1,79 @@
+/// Журнал перевірок якості даних кожного запуску pipeline.
+table audit_dq_log
+	lineageTag: c2dfefb0-f579-43d3-86cd-f24bf75582e2
+	sourceLineageTag: [dbo].[audit_dq_log]
+
+	column run_id
+		dataType: string
+		isHidden
+		lineageTag: 3815de5f-e0e1-4fc2-96e9-41f0cebb559a
+		summarizeBy: none
+		sourceColumn: run_id
+
+	column run_ts
+		dataType: dateTime
+		lineageTag: 970f57a0-151b-4d1e-b53a-5ad64e577b0e
+		summarizeBy: none
+		sourceColumn: run_ts
+
+	column snapshot_date
+		dataType: dateTime
+		lineageTag: 45f1fe30-cc28-4edc-a43f-82ca43a74ace
+		summarizeBy: none
+		sourceColumn: snapshot_date
+
+	column layer
+		dataType: string
+		lineageTag: 70aa345a-ce65-4954-b574-41e4b1168296
+		summarizeBy: none
+		sourceColumn: layer
+
+	column check_name
+		dataType: string
+		lineageTag: 6509ac54-e27e-44da-a43e-5c1956b0cf35
+		summarizeBy: none
+		sourceColumn: check_name
+
+	column scope
+		dataType: string
+		lineageTag: a3a7c152-977c-4d4d-9f7a-9517065c4821
+		summarizeBy: none
+		sourceColumn: scope
+
+	column severity
+		dataType: string
+		lineageTag: 75b6eeb5-dc5c-4b7e-8bc6-c858ab518b24
+		summarizeBy: none
+		sourceColumn: severity
+
+	column status
+		dataType: string
+		lineageTag: aa6fdfcb-9b1a-4db4-b2c2-3285ade1b852
+		summarizeBy: none
+		sourceColumn: status
+
+	column failed_rows
+		dataType: int64
+		lineageTag: bef3df77-9388-4787-929c-428b64c44ffa
+		summarizeBy: none
+		sourceColumn: failed_rows
+
+	column total_rows
+		dataType: int64
+		lineageTag: 8a3a9fce-0902-4ef2-b20c-f3bc4f08d47d
+		summarizeBy: none
+		sourceColumn: total_rows
+
+	column details
+		dataType: string
+		lineageTag: f881caa0-dc67-4a52-9147-e1544f093d39
+		summarizeBy: none
+		sourceColumn: details
+
+	partition audit_dq_log = entity
+		mode: directLake
+		source
+			entityName: audit_dq_log
+			schemaName: dbo
+			expressionSource: DL_Lakehouse
+

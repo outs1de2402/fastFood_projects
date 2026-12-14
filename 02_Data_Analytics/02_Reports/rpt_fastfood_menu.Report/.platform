@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "rpt_fastfood_menu"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "05281ef2-ac66-8601-4f4b-75bc849b9215"
+  }
+}

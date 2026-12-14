@@ -1,0 +1,187 @@
+/// Усі міри моделі.
+table _Measures
+	lineageTag: 5837b292-aa98-4d60-89ce-5fc44d926f40
+	sourceLineageTag: [dbo].[measure_table]
+
+	/// Валюта, вибрана в слайсері dim_display_currency. За замовчуванням EUR.
+	measure 'Selected Currency' = SELECTEDVALUE ( dim_display_currency[currency_code], "EUR" )
+		displayFolder: 0. Службові
+
+	/// Дата останнього завантаженого знімка меню.
+	measure 'Latest Snapshot Date' = CALCULATE ( MAX ( dim_date[date] ), REMOVEFILTERS ( dim_date ), dim_date[is_latest_snapshot] = TRUE () )
+		formatString: dd.MM.yyyy
+		displayFolder: 0. Службові
+
+	/// Підпис для заголовка звіту.
+	measure 'Data As Of Label' = "Дані станом на " & FORMAT ( [Latest Snapshot Date], "dd.MM.yyyy" ) & " · ціни в " & [Selected Currency]
+		displayFolder: 0. Службові
+
+	/// Кількість позицій меню в поточному контексті.
+	measure 'Items Count' = COUNTROWS ( fact_menu_price )
+		formatString: #,0
+		displayFolder: 1. Асортимент
+
+	/// Частка комбо/бакетів у меню.
+	measure 'Combo Share %' = DIVIDE ( CALCULATE ( [Items Count], dim_menu_item[is_combo] = TRUE () ) + 0, [Items Count] )
+		formatString: 0.0%
+		displayFolder: 1. Асортимент
+
+	/// Кількість гострих позицій.
+	measure 'Spicy Items' = CALCULATE ( [Items Count], dim_menu_item[is_spicy] = TRUE () )
+		formatString: #,0
+		displayFolder: 1. Асортимент
+
+	/// Кількість позицій з позначкою NEW.
+	measure 'New Items' = CALCULATE ( [Items Count], dim_menu_item[is_new] = TRUE () )
+		formatString: #,0
+		displayFolder: 1. Асортимент
+
+	/// Середня ціна позиції у вибраній валюті.
+	measure 'Avg Price' = DIVIDE ( SWITCH ( [Selected Currency], "UAH", SUM(fact_menu_price[price_uah]), "PLN", SUM(fact_menu_price[price_pln]), SUM(fact_menu_price[price_eur]) ), [Items Count] )
+		displayFolder: 2. Ціни
+
+		formatStringDefinition = "#,0.00 """ & [Selected Currency] & """"
+
+	/// Медіанна ціна (стійка до дорогих бакетів).
+	measure 'Median Price' = SWITCH ( [Selected Currency], "UAH", MEDIAN(fact_menu_price[price_uah]), "PLN", MEDIAN(fact_menu_price[price_pln]), MEDIAN(fact_menu_price[price_eur]) )
+		displayFolder: 2. Ціни
+
+		formatStringDefinition = "#,0.00 """ & [Selected Currency] & """"
+
+	/// Мінімальна ціна.
+	measure 'Min Price' = SWITCH ( [Selected Currency], "UAH", MIN(fact_menu_price[price_uah]), "PLN", MIN(fact_menu_price[price_pln]), MIN(fact_menu_price[price_eur]) )
+		displayFolder: 2. Ціни
+
+		formatStringDefinition = "#,0.00 """ & [Selected Currency] & """"
+
+	/// Максимальна ціна.
+	measure 'Max Price' = SWITCH ( [Selected Currency], "UAH", MAX(fact_menu_price[price_uah]), "PLN", MAX(fact_menu_price[price_pln]), MAX(fact_menu_price[price_eur]) )
+		displayFolder: 2. Ціни
+
+		formatStringDefinition = "#,0.00 """ & [Selected Currency] & """"
+
+	/// Середня ціна завжди в EUR (для порівняння країн незалежно від перемикача).
+	measure 'Avg Price EUR' = AVERAGE ( fact_menu_price[price_eur] )
+		formatString: #,0.00 "EUR"
+		displayFolder: 2. Ціни
+
+	/// На скільки бренд дорожчий (+) чи дешевший (−) за середнє всіх брендів у тій самій країні/категорії.
+	measure 'Price Index vs Market %' =
+			VAR _own = [Avg Price EUR]
+			VAR _market = CALCULATE ( [Avg Price EUR], REMOVEFILTERS ( dim_brand ), REMOVEFILTERS ( dim_menu_item ) )
+			RETURN IF ( NOT ISBLANK ( _own ), DIVIDE ( _own, _market ) - 1 )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2. Ціни
+
+	/// Різниця середньої ціни в EUR: Україна відносно Польщі. Мінус = в Україні дешевше. Порівнюються набори позицій, а не ідентичні страви; дивіться в розрізі бренду й категорії.
+	measure 'UA vs PL Price Gap %' =
+			VAR _ua = CALCULATE ( [Avg Price EUR], dim_country[country_code] = "UA" )
+			VAR _pl = CALCULATE ( [Avg Price EUR], dim_country[country_code] = "PL" )
+			RETURN IF ( NOT ISBLANK ( _ua ) && NOT ISBLANK ( _pl ), DIVIDE ( _ua - _pl, _pl ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2. Ціни
+
+	/// Частка цін з позначкою 'від' (мінімальна ціна).
+	measure 'Price From Share %' = DIVIDE ( CALCULATE ( [Items Count], fact_menu_price[is_price_from] = TRUE () ) + 0, [Items Count] )
+		formatString: 0.0%
+		displayFolder: 2. Ціни
+
+	/// Ціна за 100 г (зважена: сума цін / сума ваги). Лише позиції з точною вагою в грамах.
+	measure 'Price per 100 g' =
+			VAR _cur = [Selected Currency]
+			VAR _t = FILTER ( fact_menu_price, fact_menu_price[has_weight] && NOT fact_menu_price[is_weight_from] )
+			VAR _price = SUMX ( _t, SWITCH ( _cur, "UAH", fact_menu_price[price_uah], "PLN", fact_menu_price[price_pln], fact_menu_price[price_eur] ) )
+			RETURN DIVIDE ( _price, SUMX ( _t, fact_menu_price[weight_g] ) ) * 100
+		displayFolder: 3. Цінність
+
+		formatStringDefinition = "#,0.00 """ & [Selected Currency] & """"
+
+	/// Ціна за 1 штуку (крило, стріпс, нагетс, ніжка). Для курки та бакетів.
+	measure 'Price per Piece' =
+			VAR _cur = [Selected Currency]
+			VAR _t = FILTER ( fact_menu_price, NOT ISBLANK ( fact_menu_price[pieces] ) )
+			VAR _price = SUMX ( _t, SWITCH ( _cur, "UAH", fact_menu_price[price_uah], "PLN", fact_menu_price[price_pln], fact_menu_price[price_eur] ) )
+			RETURN DIVIDE ( _price, SUMX ( _t, fact_menu_price[pieces] ) )
+		displayFolder: 3. Цінність
+
+		formatStringDefinition = "#,0.00 """ & [Selected Currency] & """"
+
+	/// Скільки ккал отримуєте за 1 EUR (позиції з відомими ккал і вагою).
+	measure 'Kcal per 1 EUR' =
+			VAR _t = FILTER ( fact_menu_price, NOT ISBLANK ( fact_menu_price[kcal_item] ) )
+			RETURN DIVIDE ( SUMX ( _t, fact_menu_price[kcal_item] ), SUMX ( _t, fact_menu_price[price_eur] ) )
+		formatString: #,0
+		displayFolder: 3. Цінність
+
+	/// Скільки грамів білка отримуєте за 10 EUR.
+	measure 'Protein g per 10 EUR' =
+			VAR _t = FILTER ( fact_menu_price, NOT ISBLANK ( fact_menu_price[protein_item_g] ) )
+			RETURN DIVIDE ( SUMX ( _t, fact_menu_price[protein_item_g] ), SUMX ( _t, fact_menu_price[price_eur] ) ) * 10
+		formatString: #,0.0
+		displayFolder: 3. Цінність
+
+	/// Середня калорійність на 100 г (лише позиції з даними).
+	measure 'Avg Kcal per 100 g' = AVERAGE ( fact_menu_price[kcal_100g] )
+		formatString: #,0
+		displayFolder: 4. Харчова цінність
+
+	/// Білки, г/100 г.
+	measure 'Avg Protein per 100 g' = AVERAGE ( fact_menu_price[protein_100g] )
+		formatString: #,0.0
+		displayFolder: 4. Харчова цінність
+
+	/// Жири, г/100 г.
+	measure 'Avg Fat per 100 g' = AVERAGE ( fact_menu_price[fat_100g] )
+		formatString: #,0.0
+		displayFolder: 4. Харчова цінність
+
+	/// Вуглеводи, г/100 г.
+	measure 'Avg Carbs per 100 g' = AVERAGE ( fact_menu_price[carbs_100g] )
+		formatString: #,0.0
+		displayFolder: 4. Харчова цінність
+
+	/// Частка позицій, для яких бренд публікує калорійність.
+	measure 'Nutrition Coverage %' = DIVIDE ( CALCULATE ( [Items Count], fact_menu_price[has_nutrition] = TRUE () ) + 0, [Items Count] )
+		formatString: 0%
+		displayFolder: 4. Харчова цінність
+
+	/// Частка позицій з відомою вагою в грамах.
+	measure 'Weight Coverage %' = DIVIDE ( CALCULATE ( [Items Count], fact_menu_price[has_weight] = TRUE () ) + 0, [Items Count] )
+		formatString: 0%
+		displayFolder: 4. Харчова цінність
+
+	/// Критичні помилки в останньому запуску кожного шару (silver, gold).
+	measure 'DQ Errors (last run)' =
+			VAR _t = FILTER ( audit_dq_log, audit_dq_log[run_ts] = CALCULATE ( MAX ( audit_dq_log[run_ts] ), ALLEXCEPT ( audit_dq_log, audit_dq_log[layer] ) ) )
+			RETURN COUNTROWS ( FILTER ( _t, audit_dq_log[status] = "FAIL" && audit_dq_log[severity] = "ERROR" ) ) + 0
+		formatString: #,0
+		displayFolder: 5. Якість даних
+
+	/// Попередження в останньому запуску кожного шару.
+	measure 'DQ Warnings (last run)' =
+			VAR _t = FILTER ( audit_dq_log, audit_dq_log[run_ts] = CALCULATE ( MAX ( audit_dq_log[run_ts] ), ALLEXCEPT ( audit_dq_log, audit_dq_log[layer] ) ) )
+			RETURN COUNTROWS ( FILTER ( _t, audit_dq_log[status] = "FAIL" && audit_dq_log[severity] = "WARN" ) ) + 0
+		formatString: #,0
+		displayFolder: 5. Якість даних
+
+	/// Час останньої перевірки якості даних.
+	measure 'DQ Last Run' = MAX ( audit_dq_log[run_ts] )
+		formatString: dd.MM.yyyy HH:mm
+		displayFolder: 5. Якість даних
+
+	column dummy
+		dataType: int64
+		isHidden
+		lineageTag: 9422a1dc-7bf2-4be6-8de0-d0770a3f0b9f
+		summarizeBy: none
+		sourceColumn: dummy
+
+	partition measure_table = entity
+		mode: directLake
+		source
+			entityName: measure_table
+			schemaName: dbo
+			expressionSource: DL_Lakehouse
+
+	changedProperty = Name
+

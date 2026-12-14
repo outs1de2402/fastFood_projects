@@ -1,0 +1,425 @@
+{
+  "properties": {
+    "description": "Робочий pipeline. Bronze: 10 визначає файли й дату знімка → 11 паралельно вантажить кожне джерело. Якщо файли є: Silver (20 довідники, 21 курси, 22 меню → 29 DQ gate) → Gold (30/31/32 виміри, 35 факт → 39 DQ gate) → 40 оновлення моделі. snapshot_date порожній = сьогодні за Києвом.",
+    "activities": [
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "d070e306-9842-a038-4706-1dc8c6750af3",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "snapshot_date": {
+              "value": {
+                "value": "@pipeline().parameters.snapshot_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          },
+          "sessionTag": "fastfood_menu_load"
+        },
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 90,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "10 Detect files",
+        "dependsOn": []
+      },
+      {
+        "type": "ForEach",
+        "typeProperties": {
+          "isSequential": false,
+          "batchCount": 5,
+          "items": {
+            "value": "@json(activity('10 Detect files').output.result.exitValue).sources",
+            "type": "Expression"
+          },
+          "activities": [
+            {
+              "type": "TridentNotebook",
+              "typeProperties": {
+                "notebookId": "99bb547d-ed95-92ae-4504-aa9f66661a58",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "snapshot_date": {
+                    "value": {
+                      "value": "@json(activity('10 Detect files').output.result.exitValue).snapshot_date",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "source_id": {
+                    "value": {
+                      "value": "@item()",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "batch_id": {
+                    "value": {
+                      "value": "@pipeline().RunId",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  }
+                },
+                "sessionTag": "fastfood_menu_load"
+              },
+              "policy": {
+                "timeout": "0.01:00:00",
+                "retry": 2,
+                "retryIntervalInSeconds": 90,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "11 Bronze ingest source",
+              "dependsOn": []
+            }
+          ]
+        },
+        "name": "11 Ingest each source",
+        "dependsOn": [
+          {
+            "activity": "10 Detect files",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "IfCondition",
+        "typeProperties": {
+          "expression": {
+            "value": "@equals(json(activity('10 Detect files').output.result.exitValue).status, 'FILES_FOUND')",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "type": "TridentNotebook",
+              "typeProperties": {
+                "notebookId": "9f4341d8-0fe4-bbb9-4b90-6c02633476f6",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {},
+                "sessionTag": "fastfood_menu_load"
+              },
+              "policy": {
+                "timeout": "0.01:00:00",
+                "retry": 2,
+                "retryIntervalInSeconds": 90,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "20 Silver reference",
+              "dependsOn": []
+            },
+            {
+              "type": "TridentNotebook",
+              "typeProperties": {
+                "notebookId": "9d18e93c-3583-91e7-489c-e57915f2a81e",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "snapshot_date": {
+                    "value": {
+                      "value": "@json(activity('10 Detect files').output.result.exitValue).snapshot_date",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  }
+                },
+                "sessionTag": "fastfood_menu_load"
+              },
+              "policy": {
+                "timeout": "0.01:00:00",
+                "retry": 2,
+                "retryIntervalInSeconds": 90,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "21 Silver FX rates",
+              "dependsOn": []
+            },
+            {
+              "type": "TridentNotebook",
+              "typeProperties": {
+                "notebookId": "a6bd714f-f42b-a41f-4451-41aa944ea445",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "snapshot_date": {
+                    "value": {
+                      "value": "@json(activity('10 Detect files').output.result.exitValue).snapshot_date",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  }
+                },
+                "sessionTag": "fastfood_menu_load"
+              },
+              "policy": {
+                "timeout": "0.01:00:00",
+                "retry": 2,
+                "retryIntervalInSeconds": 90,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "22 Silver menu items",
+              "dependsOn": []
+            },
+            {
+              "type": "TridentNotebook",
+              "typeProperties": {
+                "notebookId": "9848d43c-4d45-869b-4dbe-aec9e1dfefa3",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "snapshot_date": {
+                    "value": {
+                      "value": "@json(activity('10 Detect files').output.result.exitValue).snapshot_date",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  }
+                },
+                "sessionTag": "fastfood_menu_load"
+              },
+              "policy": {
+                "timeout": "0.01:00:00",
+                "retry": 2,
+                "retryIntervalInSeconds": 90,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "29 Silver DQ gate",
+              "dependsOn": [
+                {
+                  "activity": "20 Silver reference",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                },
+                {
+                  "activity": "21 Silver FX rates",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                },
+                {
+                  "activity": "22 Silver menu items",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "TridentNotebook",
+              "typeProperties": {
+                "notebookId": "97e1bdf3-9213-b1cd-451d-9017890e04f6",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {},
+                "sessionTag": "fastfood_menu_load"
+              },
+              "policy": {
+                "timeout": "0.01:00:00",
+                "retry": 2,
+                "retryIntervalInSeconds": 90,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "30 Gold dim reference",
+              "dependsOn": [
+                {
+                  "activity": "29 Silver DQ gate",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "TridentNotebook",
+              "typeProperties": {
+                "notebookId": "95d7db60-fdf2-926d-455f-b2f62d756551",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {},
+                "sessionTag": "fastfood_menu_load"
+              },
+              "policy": {
+                "timeout": "0.01:00:00",
+                "retry": 2,
+                "retryIntervalInSeconds": 90,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "31 Gold dim menu item",
+              "dependsOn": [
+                {
+                  "activity": "29 Silver DQ gate",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "TridentNotebook",
+              "typeProperties": {
+                "notebookId": "fa430402-2cb5-a7dd-4644-a480d6795231",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {},
+                "sessionTag": "fastfood_menu_load"
+              },
+              "policy": {
+                "timeout": "0.01:00:00",
+                "retry": 2,
+                "retryIntervalInSeconds": 90,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "32 Gold dim date",
+              "dependsOn": [
+                {
+                  "activity": "29 Silver DQ gate",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "TridentNotebook",
+              "typeProperties": {
+                "notebookId": "c73e5439-333c-ac33-428e-826532dbbb40",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "snapshot_date": {
+                    "value": {
+                      "value": "@json(activity('10 Detect files').output.result.exitValue).snapshot_date",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  }
+                },
+                "sessionTag": "fastfood_menu_load"
+              },
+              "policy": {
+                "timeout": "0.01:00:00",
+                "retry": 2,
+                "retryIntervalInSeconds": 90,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "35 Gold fact menu price",
+              "dependsOn": [
+                {
+                  "activity": "29 Silver DQ gate",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "TridentNotebook",
+              "typeProperties": {
+                "notebookId": "8f33f5dd-db3f-a648-41cf-4ffb05c08d0c",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "snapshot_date": {
+                    "value": {
+                      "value": "@json(activity('10 Detect files').output.result.exitValue).snapshot_date",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  }
+                },
+                "sessionTag": "fastfood_menu_load"
+              },
+              "policy": {
+                "timeout": "0.01:00:00",
+                "retry": 2,
+                "retryIntervalInSeconds": 90,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "39 Gold DQ gate",
+              "dependsOn": [
+                {
+                  "activity": "30 Gold dim reference",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                },
+                {
+                  "activity": "31 Gold dim menu item",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                },
+                {
+                  "activity": "32 Gold dim date",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                },
+                {
+                  "activity": "35 Gold fact menu price",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "TridentNotebook",
+              "typeProperties": {
+                "notebookId": "d1a10594-5ab0-9b51-4003-095e1a67daf4",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "_inlineInstallationEnabled": {
+                    "value": true,
+                    "type": "bool"
+                  }
+                }
+              },
+              "policy": {
+                "timeout": "0.01:00:00",
+                "retry": 2,
+                "retryIntervalInSeconds": 90,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "40 Semantic model refresh",
+              "dependsOn": [
+                {
+                  "activity": "39 Gold DQ gate",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            }
+          ],
+          "ifFalseActivities": []
+        },
+        "name": "If files found",
+        "dependsOn": [
+          {
+            "activity": "11 Ingest each source",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      }
+    ],
+    "parameters": {
+      "snapshot_date": {
+        "type": "string",
+        "defaultValue": ""
+      }
+    }
+  }
+}

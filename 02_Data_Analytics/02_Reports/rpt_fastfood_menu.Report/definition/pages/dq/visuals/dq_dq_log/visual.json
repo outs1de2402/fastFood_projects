@@ -1,0 +1,217 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "dq_dq_log",
+  "position": {
+    "x": 16,
+    "y": 400,
+    "z": 2000,
+    "height": 308,
+    "width": 1248,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "audit_dq_log"
+                    }
+                  },
+                  "Property": "run_ts"
+                }
+              },
+              "queryRef": "audit_dq_log.run_ts",
+              "displayName": "Час"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "audit_dq_log"
+                    }
+                  },
+                  "Property": "layer"
+                }
+              },
+              "queryRef": "audit_dq_log.layer",
+              "displayName": "Шар"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "audit_dq_log"
+                    }
+                  },
+                  "Property": "check_name"
+                }
+              },
+              "queryRef": "audit_dq_log.check_name",
+              "displayName": "Перевірка"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "audit_dq_log"
+                    }
+                  },
+                  "Property": "scope"
+                }
+              },
+              "queryRef": "audit_dq_log.scope",
+              "displayName": "Обсяг"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "audit_dq_log"
+                    }
+                  },
+                  "Property": "severity"
+                }
+              },
+              "queryRef": "audit_dq_log.severity",
+              "displayName": "Рівень"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "audit_dq_log"
+                    }
+                  },
+                  "Property": "status"
+                }
+              },
+              "queryRef": "audit_dq_log.status",
+              "displayName": "Статус"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "audit_dq_log"
+                    }
+                  },
+                  "Property": "failed_rows"
+                }
+              },
+              "queryRef": "audit_dq_log.failed_rows",
+              "displayName": "Рядків з помилкою"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "audit_dq_log"
+                    }
+                  },
+                  "Property": "total_rows"
+                }
+              },
+              "queryRef": "audit_dq_log.total_rows",
+              "displayName": "Усього рядків"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "audit_dq_log"
+                    }
+                  },
+                  "Property": "details"
+                }
+              },
+              "queryRef": "audit_dq_log.details",
+              "displayName": "Деталі"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "audit_dq_log"
+                  }
+                },
+                "Property": "run_ts"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Журнал перевірок якості даних'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Журнал усіх перевірок якості даних'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

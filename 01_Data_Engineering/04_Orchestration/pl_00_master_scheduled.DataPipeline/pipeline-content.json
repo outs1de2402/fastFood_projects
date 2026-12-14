@@ -1,0 +1,34 @@
+{
+  "properties": {
+    "description": "Оркестратор: за розкладом викликає pl_10_menu_load і чекає завершення. Сповіщення про помилку: червона стрілка On fail від 'Run menu load' до Outlook/Teams activity (потрібен вхід вашим акаунтом).",
+    "activities": [
+      {
+        "type": "ExecutePipeline",
+        "typeProperties": {
+          "pipeline": {
+            "referenceName": "32d75f0e-0016-bee3-4b15-9a3cd9f8f561",
+            "type": "PipelineReference"
+          },
+          "parameters": {
+            "snapshot_date": {
+              "value": "@pipeline().parameters.snapshot_date",
+              "type": "Expression"
+            }
+          },
+          "waitOnCompletion": true
+        },
+        "policy": {
+          "secureInput": false
+        },
+        "name": "Run menu load",
+        "dependsOn": []
+      }
+    ],
+    "parameters": {
+      "snapshot_date": {
+        "type": "string",
+        "defaultValue": ""
+      }
+    }
+  }
+}

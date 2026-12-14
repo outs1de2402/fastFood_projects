@@ -1,0 +1,184 @@
+/// Ціни меню: 1 рядок = 1 позиція × бренд × країна × дата знімка. Ціни в UAH/EUR/PLN за курсом НБУ на дату знімка.
+table fact_menu_price
+	lineageTag: f376fa30-6059-441f-8478-6a1a420e2701
+	sourceLineageTag: [dbo].[fact_menu_price]
+
+	column item_key
+		dataType: int64
+		isHidden
+		lineageTag: 763d239f-2350-4073-8af2-56e81070fa70
+		summarizeBy: count
+		sourceColumn: item_key
+
+	column brand_key
+		dataType: int64
+		isHidden
+		lineageTag: ec2824f0-1f32-4c14-8591-5ab7975be4ac
+		summarizeBy: count
+		sourceColumn: brand_key
+
+	column country_key
+		dataType: int64
+		isHidden
+		lineageTag: 938b67c4-7f27-4d13-bbc6-edbd977ccb9f
+		summarizeBy: count
+		sourceColumn: country_key
+
+	column category_key
+		dataType: int64
+		isHidden
+		lineageTag: b9d08fc3-2e31-469c-9720-7bad95f394a0
+		summarizeBy: count
+		sourceColumn: category_key
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 9c7fc394-fe41-4033-b53a-5927157eb269
+		summarizeBy: count
+		sourceColumn: date_key
+
+	column currency_code
+		dataType: string
+		lineageTag: 1578fce9-f6b6-406c-85cc-b77c4a7c4013
+		summarizeBy: none
+		sourceColumn: currency_code
+
+	column price_local
+		dataType: decimal
+		isHidden
+		lineageTag: 91d10f60-826a-4b4a-9815-a06ef6d41c87
+		summarizeBy: sum
+		sourceColumn: price_local
+
+	column fx_rate_to_uah
+		dataType: decimal
+		isHidden
+		lineageTag: 185b108a-5f2f-44f7-a8ab-4809576259a3
+		summarizeBy: sum
+		sourceColumn: fx_rate_to_uah
+
+	column price_uah
+		dataType: decimal
+		isHidden
+		lineageTag: f919640c-c524-4034-9f5c-d67efb68716f
+		summarizeBy: sum
+		sourceColumn: price_uah
+
+	column price_eur
+		dataType: decimal
+		isHidden
+		lineageTag: f01bbac2-3869-4c90-90eb-2cc469d4c6b4
+		summarizeBy: sum
+		sourceColumn: price_eur
+
+	column price_pln
+		dataType: decimal
+		isHidden
+		lineageTag: 11351062-3e55-4457-bcc8-8703e26109cf
+		summarizeBy: sum
+		sourceColumn: price_pln
+
+	column is_price_from
+		dataType: boolean
+		lineageTag: f2e5e3b6-0f1a-48fd-a5bf-1cf5e65eee17
+		summarizeBy: none
+		sourceColumn: is_price_from
+
+	column weight_g
+		dataType: decimal
+		isHidden
+		lineageTag: f8694b54-301d-44fc-a7c6-16aa2b21e5d3
+		summarizeBy: sum
+		sourceColumn: weight_g
+
+	column volume_ml
+		dataType: decimal
+		isHidden
+		lineageTag: 5ee3d611-992b-4ea5-947c-6eb50c0a773a
+		summarizeBy: sum
+		sourceColumn: volume_ml
+
+	column is_weight_from
+		dataType: boolean
+		lineageTag: 0bdeb3ae-2245-46a8-b40c-1c849c6ccad3
+		summarizeBy: none
+		sourceColumn: is_weight_from
+
+	column has_weight
+		dataType: boolean
+		isHidden
+		lineageTag: 57f4d499-b674-403a-ac0a-61fe03aefd43
+		summarizeBy: none
+		sourceColumn: has_weight
+
+	column kcal_100g
+		dataType: decimal
+		isHidden
+		lineageTag: 66a51e1e-fdd4-4541-ac42-83591d729183
+		summarizeBy: sum
+		sourceColumn: kcal_100g
+
+	column protein_100g
+		dataType: decimal
+		isHidden
+		lineageTag: c43b5153-b322-4a16-a030-9bfee96a8c4c
+		summarizeBy: sum
+		sourceColumn: protein_100g
+
+	column fat_100g
+		dataType: decimal
+		isHidden
+		lineageTag: 9a4cbb92-8cff-466a-8cec-757d2ac6d68c
+		summarizeBy: sum
+		sourceColumn: fat_100g
+
+	column carbs_100g
+		dataType: decimal
+		isHidden
+		lineageTag: 2e1e5e8d-5db6-424d-a28a-56af93716182
+		summarizeBy: sum
+		sourceColumn: carbs_100g
+
+	column has_nutrition
+		dataType: boolean
+		isHidden
+		lineageTag: c68e01f0-3430-40db-abb7-20f6c02c9f12
+		summarizeBy: none
+		sourceColumn: has_nutrition
+
+	column kcal_item
+		dataType: decimal
+		isHidden
+		lineageTag: 0d7fc437-7b16-4234-80ac-69c627b5e02f
+		summarizeBy: sum
+		sourceColumn: kcal_item
+
+	column protein_item_g
+		dataType: decimal
+		isHidden
+		lineageTag: 95d335df-83df-4c80-8acc-dd38c3d82181
+		summarizeBy: sum
+		sourceColumn: protein_item_g
+
+	column pieces
+		dataType: int64
+		isHidden
+		lineageTag: bba1753e-e223-4d0b-8047-dc732621ca60
+		summarizeBy: sum
+		sourceColumn: pieces
+
+	column _loaded_at
+		dataType: dateTime
+		isHidden
+		lineageTag: ac8697bd-01d6-465d-a9ea-013444dd6393
+		summarizeBy: none
+		sourceColumn: _loaded_at
+
+	partition fact_menu_price = entity
+		mode: directLake
+		source
+			entityName: fact_menu_price
+			schemaName: dbo
+			expressionSource: DL_Lakehouse
+

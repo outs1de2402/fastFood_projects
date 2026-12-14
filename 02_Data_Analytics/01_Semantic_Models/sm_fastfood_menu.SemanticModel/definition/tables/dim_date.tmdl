@@ -1,0 +1,74 @@
+/// Календар. is_latest_snapshot = TRUE: останній завантажений знімок меню.
+table dim_date
+	lineageTag: 4949edd7-0308-48b7-9ea1-74ddb762d9c8
+	sourceLineageTag: [dbo].[dim_date]
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 44ac5447-e6c3-4c07-a877-82d8b705ff03
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column date
+		dataType: dateTime
+		lineageTag: 8e20701d-12d3-40d0-9e12-8473d2d71c56
+		summarizeBy: none
+		sourceColumn: date
+
+	column year
+		dataType: int64
+		lineageTag: 8b7b42fc-5ff1-4006-a696-55673a4f1616
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter
+		dataType: int64
+		lineageTag: 524ec79f-c940-4e3d-900c-30cc1fca3a63
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column month
+		dataType: int64
+		lineageTag: 1c81ae86-8b79-4ab9-8caa-bf1f0ad4ef95
+		summarizeBy: none
+		sourceColumn: month
+
+	column month_name
+		dataType: string
+		lineageTag: be9877ab-df5c-426a-a4e0-a42223f972da
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month
+
+	column year_month
+		dataType: string
+		lineageTag: 260a6ab7-69f2-4844-96f4-ec6ac19955b6
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column day
+		dataType: int64
+		lineageTag: 0dfbf592-2c98-4bba-a55d-4dcc9d6d785c
+		summarizeBy: none
+		sourceColumn: day
+
+	column is_snapshot_date
+		dataType: boolean
+		lineageTag: f92eae4e-1f35-400e-8492-1c888d971163
+		summarizeBy: none
+		sourceColumn: is_snapshot_date
+
+	column is_latest_snapshot
+		dataType: boolean
+		lineageTag: 01e5b0f1-83c4-42ae-ae50-267859eaa280
+		summarizeBy: none
+		sourceColumn: is_latest_snapshot
+
+	partition dim_date = entity
+		mode: directLake
+		source
+			entityName: dim_date
+			schemaName: dbo
+			expressionSource: DL_Lakehouse
+

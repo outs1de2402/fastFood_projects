@@ -1,0 +1,100 @@
+/// Позиції меню: очищена назва, варіант, прапорці комбо/гостре/новинка, активність.
+table dim_menu_item
+	lineageTag: 7811276e-f059-4982-9f19-f51fe6e5e827
+	sourceLineageTag: [dbo].[dim_menu_item]
+
+	column item_key
+		dataType: int64
+		isHidden
+		lineageTag: 7548c234-c73d-4763-8350-3b1b4fe0df9a
+		summarizeBy: none
+		sourceColumn: item_key
+
+	column item_name
+		dataType: string
+		lineageTag: 8e80ddf4-1c01-4b59-93fc-4baae96bd55b
+		summarizeBy: none
+		sourceColumn: item_name
+
+	column item_label
+		dataType: string
+		lineageTag: 20d26599-816e-4d71-bb8d-d401c5e64d4c
+		summarizeBy: none
+		sourceColumn: item_label
+
+	column item_name_original
+		dataType: string
+		lineageTag: b4f15da8-ae04-4ea7-89e1-0246b7763b04
+		summarizeBy: none
+		sourceColumn: item_name_original
+
+	column variant
+		dataType: string
+		lineageTag: a0759cff-2c06-4622-8df3-0b9bd8668ead
+		summarizeBy: none
+		sourceColumn: variant
+
+	column brand_name
+		dataType: string
+		isHidden
+		lineageTag: 8d54b289-3e9b-416c-8bcd-4ed77b211835
+		summarizeBy: none
+		sourceColumn: brand_name
+
+	column country_code
+		dataType: string
+		isHidden
+		lineageTag: 22f848d9-4e4c-4453-a2b8-f165eb3df2ff
+		summarizeBy: none
+		sourceColumn: country_code
+
+	column category
+		dataType: string
+		isHidden
+		lineageTag: bd244162-c5b7-488c-86df-2228e0ca5f69
+		summarizeBy: none
+		sourceColumn: category
+
+	column is_combo
+		dataType: boolean
+		lineageTag: a7e65a95-2849-4cd8-bf78-bed0598e86f2
+		summarizeBy: none
+		sourceColumn: is_combo
+
+	column is_spicy
+		dataType: boolean
+		lineageTag: 36eeb4a0-931e-4ca2-9a9e-adf9474c5729
+		summarizeBy: none
+		sourceColumn: is_spicy
+
+	column is_new
+		dataType: boolean
+		lineageTag: c1560d48-1951-403f-b09c-105267a61ca7
+		summarizeBy: none
+		sourceColumn: is_new
+
+	column first_seen_date
+		dataType: dateTime
+		lineageTag: 969aaae5-93e0-40e5-9f20-ad29e1727ffb
+		summarizeBy: none
+		sourceColumn: first_seen_date
+
+	column last_seen_date
+		dataType: dateTime
+		lineageTag: 385f52a1-1185-4a33-99ff-b032d8a57809
+		summarizeBy: none
+		sourceColumn: last_seen_date
+
+	column is_active
+		dataType: boolean
+		lineageTag: bebd09eb-2a7c-4798-b190-3b794acd6c8d
+		summarizeBy: none
+		sourceColumn: is_active
+
+	partition dim_menu_item = entity
+		mode: directLake
+		source
+			entityName: dim_menu_item
+			schemaName: dbo
+			expressionSource: DL_Lakehouse
+

@@ -1,0 +1,39 @@
+/// Бренди та їх сегмент.
+table dim_brand
+	lineageTag: af593a05-ced3-4e2a-b60f-6dcd85fd6bbb
+	sourceLineageTag: [dbo].[dim_brand]
+
+	column brand_key
+		dataType: int64
+		isHidden
+		lineageTag: 68f6583d-0211-480c-9d46-4fbf493bf9a9
+		summarizeBy: none
+		sourceColumn: brand_key
+
+	column brand_name
+		dataType: string
+		lineageTag: b59047e3-5e13-47a1-8b5d-706ab7c00518
+		summarizeBy: none
+		sourceColumn: brand_name
+		sortByColumn: sort_order
+
+	column brand_segment
+		dataType: string
+		lineageTag: d8f46be8-6ce6-4d3e-a20d-92219e7f2148
+		summarizeBy: none
+		sourceColumn: brand_segment
+
+	column sort_order
+		dataType: int64
+		isHidden
+		lineageTag: 07efc0d4-0286-4fff-8a22-e028d5767bb0
+		summarizeBy: none
+		sourceColumn: sort_order
+
+	partition dim_brand = entity
+		mode: directLake
+		source
+			entityName: dim_brand
+			schemaName: dbo
+			expressionSource: DL_Lakehouse
+

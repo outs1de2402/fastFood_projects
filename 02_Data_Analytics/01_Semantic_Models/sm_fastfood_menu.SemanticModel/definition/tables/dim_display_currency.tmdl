@@ -1,0 +1,33 @@
+/// Перемикач валюти для мір з ціною (без зв'язків). Нічого не вибрано = EUR.
+table dim_display_currency
+	lineageTag: c5291b46-c208-4144-9bd9-98405dca315d
+	sourceLineageTag: [dbo].[dim_display_currency]
+
+	column currency_code
+		dataType: string
+		lineageTag: 924e85da-8ea7-46a2-b364-dafecc58f9ed
+		summarizeBy: none
+		sourceColumn: currency_code
+		sortByColumn: sort_order
+
+	column currency_name
+		dataType: string
+		lineageTag: 94916fb4-de0f-46db-9320-9846c9b6af0d
+		summarizeBy: none
+		sourceColumn: currency_name
+		sortByColumn: sort_order
+
+	column sort_order
+		dataType: int64
+		isHidden
+		lineageTag: 3b1c6708-aa76-4f46-9842-c1f3448316bd
+		summarizeBy: none
+		sourceColumn: sort_order
+
+	partition dim_display_currency = entity
+		mode: directLake
+		source
+			entityName: dim_display_currency
+			schemaName: dbo
+			expressionSource: DL_Lakehouse
+

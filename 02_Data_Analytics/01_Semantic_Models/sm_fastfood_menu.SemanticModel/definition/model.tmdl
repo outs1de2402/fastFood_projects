@@ -1,0 +1,23 @@
+model Model
+	culture: en-US
+	collation: Latin1_General_100_BIN2_UTF8
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_ProTooling = ["SLL"]
+
+ref table fact_menu_price
+ref table dim_brand
+ref table dim_country
+ref table dim_category
+ref table dim_menu_item
+ref table dim_date
+ref table dim_display_currency
+ref table _Measures
+ref table audit_dq_log
+
+ref cultureInfo en-US
+

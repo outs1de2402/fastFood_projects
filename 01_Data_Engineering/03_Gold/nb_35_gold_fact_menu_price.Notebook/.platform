@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_35_gold_fact_menu_price"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "c73e5439-333c-ac33-428e-826532dbbb40"
+  }
+}

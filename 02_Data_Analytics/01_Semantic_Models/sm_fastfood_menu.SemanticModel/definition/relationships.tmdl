@@ -1,0 +1,20 @@
+relationship fact_menu_price_item_key__dim_menu_item
+	fromColumn: fact_menu_price.item_key
+	toColumn: dim_menu_item.item_key
+
+relationship fact_menu_price_brand_key__dim_brand
+	fromColumn: fact_menu_price.brand_key
+	toColumn: dim_brand.brand_key
+
+relationship fact_menu_price_country_key__dim_country
+	fromColumn: fact_menu_price.country_key
+	toColumn: dim_country.country_key
+
+relationship fact_menu_price_category_key__dim_category
+	fromColumn: fact_menu_price.category_key
+	toColumn: dim_category.category_key
+
+relationship fact_menu_price_date_key__dim_date
+	fromColumn: fact_menu_price.date_key
+	toColumn: dim_date.date_key
+
